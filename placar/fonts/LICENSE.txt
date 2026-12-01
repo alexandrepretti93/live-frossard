@@ -1,0 +1,7 @@
+Poppins font family - SIL Open Font License 1.1
+https://fonts.google.com/specimen/Poppins
+https://scripts.sil.org/OFL
+
+Gratuita e livre pra usar/redistribuir (inclusive comercialmente),
+inclusa aqui pra o overlay funcionar com a fonte certa em qualquer
+computador, sem precisar instalar nada a parte.

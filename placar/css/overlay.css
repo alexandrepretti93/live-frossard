@@ -1,0 +1,572 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Poppins - a mesma fonte usada no PSD de voces (achada nos metadados do
+   arquivo: pesos SemiBold/Medium). Vem EMBUTIDA aqui em public/fonts/
+   (arquivos .ttf, licenca SIL Open Font License - gratuita e livre pra
+   redistribuir), entao funciona em qualquer computador sem precisar
+   instalar nada a parte - nao depende de internet nem de a fonte ja
+   estar instalada no sistema. So tem os pesos Regular/Medium/Bold (nao
+   achamos um SemiBold "de fabrica" pra embutir); o navegador escolhe
+   sozinho o mais proximo pros textos em negrito/900 do layout - fica
+   bem perto do SemiBold original. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/Poppins-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block; /* evita "flash" com a fonte reserva antes da Poppins carregar */
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/Poppins-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/Poppins-Bold.ttf") format("truetype");
+  font-weight: 700 900; /* cobre tambem os textos em 900 (numeros/titulos) */
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* Paleta do layout: ajuste aqui se quiser bater 100% com a arte de
+     voces. Usada nos paineis das escalacoes e do tecnico. A pagina em
+     si continua transparente (ver abaixo) - essas cores sao so dos
+     BLOCOS, pra eles ficarem bem definidos mesmo sem nenhum fundo
+     estatico por tras. */
+  --panel-bg-top: #1a1a1c;
+  --panel-bg-bottom: #0c0c0d;
+  --panel-border: rgba(255, 213, 74, .3);
+  --gold: #ffd54a;
+  --red-top: #d32f2f;
+  --red-bottom: #8f1d1d;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent; /* essencial: so o dinamico aparece no OBS */
+  overflow: hidden;
+  /* Poppins e a fonte usada no PSD de voces (achamos "Poppins-SemiBold" e
+     "Poppins-Medium" nos metadados do arquivo). Ela NAO vem instalada
+     no Windows/Mac por padrao - precisa instalar no computador que roda
+     o OBS (ver README, secao 8). Se por algum motivo nao estiver
+     instalada nesse PC especifico, o navegador cai automaticamente pro
+     fallback (Arial Narrow) sem quebrar nada - so muda a aparencia. */
+  font-family: "Poppins", "Arial Narrow", "Segoe UI", Arial, sans-serif;
+}
+
+/* Preenche a janela/tela atual e centraliza o #stage (que continua
+   fixo em 1920x1080 por dentro - o JS so aplica um "transform: scale"
+   nele pra caber). No OBS (fonte configurada pra 1920x1080) isso da
+   escala 1:1, sem nenhuma diferenca visual. */
+#stageWrap {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  flex-shrink: 0;
+}
+
+.block {
+  position: absolute;
+  /* left/top/width/height sao definidos via JS a partir do state.layout */
+}
+
+/* ---------- Escalacoes ---------- */
+.lineup {
+  display: flex;
+  flex-direction: column; /* titulo (altura fixa) em cima, lista ocupando
+                              todo o resto da altura do bloco - ver
+                              .lineup-title/.lineup-list abaixo */
+  color: #fff;
+  overflow: hidden; /* nunca deixa nada vazar do bloco */
+  background: linear-gradient(180deg, var(--panel-bg-top), var(--panel-bg-bottom));
+  border: 1px solid var(--panel-border);
+  /* Linha fina, na cor da bolinha (--gold), separando titulares do banco
+     logo abaixo - a pedido, pra ficar claro que o banco e uma lista
+     diferente (antes os dois blocos so se encostavam sem nenhuma
+     marcacao). 2px (1px sumia de tao fina/escura a tela) - o layout
+     (default-state.js) agora encosta o banco exatamente nessa borda, sem
+     sobrepor, pra ela nunca ficar escondida atras do fundo do banco. */
+  border-bottom: 2px solid var(--gold);
+  border-radius: 10px 10px 0 0;
+  /* padding-bottom subiu de 10 -> 20px: da folga pro ultimo titular (e,
+     quando tem substituicao, a linha pequena de quem saiu logo abaixo do
+     nome) nao ficar colado nessa linha amarela nova. */
+  padding: 10px 16px 20px 28px; /* topo reduzido de 14->10px (mais uma
+                                    pequena sobra pra ultima linha nunca
+                                    cortar) - mais respiro na esquerda -
+                                    nao fica colado na borda */
+  box-shadow: 0 3px 12px rgba(0,0,0,.5);
+}
+.lineup-title {
+  flex-shrink: 0; /* nunca encolhe pra dar espaco pra lista - e a lista
+                      que absorve o espaco restante (flex:1 abaixo) */
+  height: 58px; /* FIXA - era intrinseca (crescia com o escudo quando
+                    state.shieldScale passava de 100%). 58px e o tamanho
+                    natural de sempre (escudo 34px + padding), entao a
+                    aparencia em 100% nao muda em nada; a diferenca e que
+                    agora essa barra branca NUNCA mais estica, nem quando
+                    o escudo e aumentado na aba Layout - o escudo e que
+                    fica limitado ao que cabe aqui dentro (ver
+                    SHIELD_MAX_PX em overlay.js e o max-height:100% do
+                    .lineup-shield abaixo). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #111;
+  text-align: center;
+  background: #fff;
+  margin: -10px -16px 12px -28px; /* estica ate a borda do painel (compensa o padding-top do .lineup, que caiu de 14->10px) */
+  padding: 8px 16px; /* vertical reduzido de 12->8 (abre um pouco de
+                         espaco extra pro escudo poder crescer ate ~123%
+                         antes de bater no teto - sem isso a barra ja
+                         nasceria sem nenhuma folga pro recurso funcionar) */
+  border-radius: 9px 9px 0 0;
+}
+.lineup-shield {
+  width: 34px;
+  height: 34px;
+  max-height: 100%; /* nunca deixa o escudo (mesmo com state.shieldScale
+                        aumentado na aba Layout) crescer alem da altura
+                        que a propria barra branca do titulo comporta -
+                        ver clampShieldScale() em overlay.js, que calcula
+                        o tamanho maximo em px que cabe aqui */
+  object-fit: contain;
+  flex-shrink: 0; /* nao deixa o flex espremer o escudo quando a escala
+                      aumenta o tamanho dele alem do espaco "natural" da linha */
+}
+/* Ocupa todo o espaco vertical que sobra dentro de .lineup depois do
+   .lineup-title (flex:1 1 auto + min-height:0, essencial pra um flex
+   item calcular a altura disponivel certo em vez de so herdar o
+   tamanho do conteudo). Cada uma das 11 linhas (.lineup-row) recebe
+   "flex: 1 1 0" - ou seja, todas dividem esse espaco em fatias IGUAIS,
+   sempre, independente do conteudo de cada uma. Isso e o que faz (a) os
+   11 titulares ocuparem o retangulo inteiro da escalacao desde o
+   comeco, e (b) uma substituicao nao redimensionar mais nada: o espaco
+   de cada linha ja estava reservado antes mesmo de ter uma substituicao
+   nela (ver shared.js, que agora sempre desenha o .lineup-row-sub,
+   mesmo vazio). */
+.lineup-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* respiro minimo entre as fatias (reduzido de 4->2px pra abrir
+               espaco pro bloco do banco, que "roubou" altura da escalacao -
+               ver default-state.js/layout.lineupHome - sem isso a lista
+               nao cabia mais as 11 linhas + linha de substituicao sem
+               cortar a ultima quando preenchida) - o grosso do espaco
+               continua vindo do flex:1 de cada .lineup-row (ver acima) */
+  overflow: hidden;
+}
+.lineup-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* nome + linha de substituicao (mesmo vazia)
+                                ficam juntos, centralizados na fatia da
+                                linha - a folga de cada fatia vira
+                                respiro acima/abaixo, nao um buraco */
+  gap: 1px; /* reduzido de 2->1px - o bloco do banco (ver abaixo) tomou um
+               pouco de altura da escalacao, entao cada pixel aqui ajuda a
+               nao cortar a ultima linha quando ela tem substituicao */
+  min-width: 0;
+  max-width: 100%;
+}
+.lineup-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 30px; /* volta ao tamanho original - achamos o motivo real do
+                       corte (era o line-height "normal" do navegador, bem
+                       maior que o texto em si - ver line-height abaixo),
+                       entao nao precisava diminuir a fonte */
+  line-height: 1.1; /* o "normal" do navegador pra essa fonte rendia
+                         ~42px pra um texto de 28px (1.5x!) - e isso, nao
+                         o tamanho da fonte, que estava deixando cada linha
+                         pesada demais e sobrando pouca margem real pra
+                         ultima linha nunca cortar numa substituicao. */
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,.85);
+  min-width: 0; /* essencial: sem isso um item flex nao encolhe abaixo do seu conteudo */
+}
+.lineup-num {
+  min-width: 38px;
+  color: #ffd54a;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.lineup-arrow-in {
+  color: #4ade80;
+  font-weight: 900;
+  font-size: .6em;
+  flex-shrink: 0;
+}
+.lineup-name {
+  /* flex 0 (nao cresce) para o nome ficar colado no numero e no
+     selo de cartao, em vez de esticar e empurrar o selo pra ponta
+     do bloco. Ainda trunca com "..." se o nome for grande demais. */
+  flex: 0 1 auto;
+  max-width: calc(100% - 100px);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lineup-card {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Substituicao: fica marcada de forma permanente na propria escalacao
+   (nao so por uns segundos num aviso a parte). Nome de quem saiu numa
+   linha bem menor, com seta pra baixo, logo abaixo do nome de quem
+   entrou - inclusive levando junto o cartao/gol que ele tinha, na
+   mesma escala reduzida. */
+.lineup-row-sub {
+  display: flex;
+  flex-wrap: wrap; /* varias substituicoes empilhadas no mesmo "slot" ficam
+                       lado a lado aqui, quebrando pra uma 2a linha se nao
+                       couber, em vez de uma sobrescrever a outra */
+  align-items: center;
+  row-gap: 1px;
+  column-gap: 12px;
+  min-height: 19px; /* bate com o texto (17px) em line-height apertado -
+                        ver comentario no line-height abaixo */
+  font-size: 17px; /* volta ao tamanho pedido antes (+2 em relacao ao
+                       original 15px) - o line-height apertado abaixo
+                       ja resolve a folga sem precisar diminuir a fonte */
+  line-height: 1.1; /* MESMO problema do .lineup-row-main (ver comentario
+                         la): o "normal" do navegador rendia bem mais alto
+                         que o texto em si. Apertando isso sobra bastante
+                         espaco de verdade, sem reduzir a fonte. */
+  font-weight: 600;
+  color: #9a9a9a;
+  padding-left: 48px; /* alinha por baixo do nome (depois do numero) */
+  min-width: 0;
+}
+.lineup-sub-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.lineup-arrow-out {
+  color: #f87171;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.lineup-sub-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lineup-sub-icons {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  transform: scale(0.8); /* levemente maior que o original (0.72), a pedido */
+  transform-origin: left center;
+}
+
+/* Cartao: quadradinho solido em vez de emoji (emoji unicode pode nao
+   ter fonte colorida instalada dentro do OBS e virar um glifo enorme,
+   estourando o layout). */
+.card-badge {
+  display: inline-block;
+  width: 16px;
+  height: 23px;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+.card-badge.yellow { background: #ffd54a; }
+.card-badge.red { background: #e5342b; }
+
+/* Bola de gol / gol contra: imagem (nao emoji, mesmo motivo do cartao
+   acima). Ver goalBadgeHtml()/ownGoalBadgeHtml() em shared.js. */
+.goal-badge {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+}
+.goal-count {
+  color: #ffd54a;
+  font-weight: 900;
+  font-size: 20px;
+  margin-left: 1px;
+  vertical-align: middle;
+}
+
+/* Faixa de capitao: "C" num quadradinho dourado (mesmo raciocinio dos
+   cartoes acima - CSS puro, nao emoji). E o selo preferencial, sempre o
+   primeiro entre os icones do jogador. */
+.captain-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: #ffd54a;
+  color: #101216;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.7);
+  vertical-align: middle;
+}
+
+/* Pendurado (P) / suspenso (S): SVG inline, ver hangingBadgeHtml() em
+   shared.js. Altura parecida com a do cartao (23px) - o SVG tem uma folga
+   vertical pequena pra rotacao dos cartoes. */
+.hang-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+}
+.hang-badge svg { display: block; height: 32px; width: auto; }
+
+/* Lesao: circulo vermelho com cruz branca, tambem 100% CSS (::before/
+   ::after formam a cruz) - so aparece na linha reduzida de quem SAIU
+   numa substituicao. */
+.injury-badge {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e5342b;
+  position: relative;
+  vertical-align: middle;
+  box-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+.injury-badge::before,
+.injury-badge::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  left: 50%;
+  top: 50%;
+}
+.injury-badge::before { width: 58%; height: 16%; transform: translate(-50%, -50%); }
+.injury-badge::after { width: 16%; height: 58%; transform: translate(-50%, -50%); }
+
+/* ---------- Banco (reservas) ----------
+   Faixa fina entre a escalacao e a barra do tecnico, com o mesmo fundo
+   (pra parecer um painel so, continuo) - bordas esquerda/direita (sem
+   embaixo, encosta na barra do tecnico igual antes) e uma linha fina
+   dourada em cima (na verdade e o border-bottom do .lineup logo acima,
+   que agora fica visivel - ver comentario la) separando visualmente dos
+   titulares. So nomes (sem numero), separados por um ponto centralizado
+   dourado.
+
+   A fonte agora e UMA SO (nao varia mais por quantidade de gente no
+   banco - as classes bench-lvl-1/2/3/4 continuam existindo, ver
+   renderBench() em shared.js, mas todas usam o mesmo tamanho aqui) - a
+   pedido: bancos diferentes (ex: 7 vs 11 reservas) ficavam com letras de
+   tamanhos bem diferentes entre si, meio inconsistente. Agora, se nao
+   couber tudo numa/duas linhas, QUEBRA mais linhas em vez de encolher a
+   fonte (ate 4-5 nomes por linha, como o banco tem espaco de sobra pra
+   isso - ver altura em default-state.js/layout.benchHome/Away). */
+.bench {
+  background: linear-gradient(180deg, var(--panel-bg-top), var(--panel-bg-bottom));
+  border-left: 1px solid var(--panel-border);
+  border-right: 1px solid var(--panel-border);
+  padding: 8px 14px 4px; /* topo um pouco maior que o resto (8 vs 4) - o
+                             conteudo agora comeca no TOPO do retangulo
+                             (align-items:flex-start abaixo, nao mais
+                             centralizado), entao esse padding e que da o
+                             respiro entre a linha dourada e o 1o nome */
+  display: flex;
+  align-items: flex-start; /* era "center" - preenche de cima pra baixo
+                                (a pedido), usando o espaco todo em vez de
+                                ficar sempre centralizado com sobra em
+                                cima/embaixo mesmo quando o banco e
+                                pequeno */
+  justify-content: center;
+  overflow: hidden;
+  transition: height .35s ease; /* adjustBenchCoachFit() (overlay.js) muda a
+                                     altura em px conforme o banco de
+                                     verdade precisa (nunca mais que o teto
+                                     configurado) - a transicao evita um
+                                     "salto" seco toda vez que uma
+                                     substituicao muda a quantidade de
+                                     reservas ao vivo */
+}
+.bench-list {
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  row-gap: 3px;
+  column-gap: 5px; /* reduzido de 8->5px, e letter-spacing zerado abaixo -
+                       ajuda a caber mais nomes por linha agora que a
+                       fonte nao encolhe mais sozinha (ver comentario
+                       grande acima) */
+  color: #cfcfcf;
+  font-weight: 600;
+  letter-spacing: 0px; /* era .2px - junto com o column-gap menor, da uma
+                            ajudinha a mais nomes caberem por linha */
+  text-shadow: 0 1px 3px rgba(0,0,0,.75);
+  line-height: 1.25;
+}
+/* UM SO tamanho pra todo mundo agora (era 21/19/17/14 por nivel) - entre
+   o antigo nivel-1 (21px, banco pequeno) e o nivel-4 (14px, banco cheio),
+   um pouco menor que o nivel-2 (19px) - a pedido ("entre a segunda e a
+   primeira, pouca coisa menor que a segunda"). Ajustado pra 17px (de
+   18px na 1a tentativa) depois de testar contra os 20 times salvos em
+   squads.json: com banco cheio (12) e nomes muito compridos, 18px
+   cortava a ultima linha em alguns times - 17px cabe em todos com folga
+   (ver benchHome/Away em default-state.js). */
+.bench-list.bench-lvl-1,
+.bench-list.bench-lvl-2,
+.bench-list.bench-lvl-3,
+.bench-list.bench-lvl-4 { font-size: 17px; }
+.bench-name {
+  white-space: nowrap;
+}
+.bench-dot {
+  color: var(--gold);
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* ---------- Tecnicos ---------- */
+.coach {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,.8);
+  background: linear-gradient(180deg, var(--red-top), var(--red-bottom));
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.5);
+  overflow: hidden;
+  text-align: center;
+  padding: 0 6px;
+  transition: top .35s ease; /* acompanha o encolhimento do banco acima
+                                  (adjustBenchCoachFit() em overlay.js) -
+                                  sobe suavemente junto, sem salto seco */
+}
+/* Mesmo tratamento do nome do jogador (.lineup-name): sem isso, um nome
+   de tecnico comprido quebra pra 2 linhas dentro dessa barra baixa e
+   fixa, e o overflow:hidden do .coach corta as linhas no meio - ficando
+   com cara de texto "comprimido"/cortado em vez de so truncar com "...".
+   Precisa ir no <span> (nao no .coach, que e flex container) pra o
+   text-overflow:ellipsis funcionar de verdade. */
+.coach span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Cronometro ----------
+   Pilula escura (mesmo painel das escalacoes/tecnico, pra combinar com o
+   resto), com o periodo ("1º"/"2º", menor, dourado) e o relogio MM:SS
+   (maior, branco) lado a lado - igual a referencia que o Tribuna 13 ja
+   usava antes. No Intervalo (.timerBlock--halftime) o relogio e o
+   acrescimo somem e so fica "INTERVALO" centralizado, sem nenhum numero
+   (a pedido) - ver renderTimer() em overlay.js. */
+.timerBlock {
+  display: flex;
+  align-items: center; /* era "baseline" - com o periodo (1o/2o) no MESMO
+                           tamanho de fonte do relogio agora (a pedido),
+                           baseline nao centralizava mais direito, e no
+                           Intervalo (so o rotulo, sozinho) deixava o
+                           texto "puxado" pra cima em vez de centralizado
+                           de verdade na pilula - "center" resolve os dois
+                           casos de uma vez. */
+  justify-content: center;
+  gap: 18px; /* era 10px - com period/clock do mesmo tamanho agora, um gap
+                maior evita os dois ficarem "grudados" (a pedido) */
+  color: #fff;
+  background: linear-gradient(180deg, var(--panel-bg-top), var(--panel-bg-bottom));
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.5);
+  overflow: hidden;
+  padding: 0 10px;
+}
+.timerPeriod {
+  font-size: 34px; /* igual ao relogio agora (era 22px) - a pedido */
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+.timerClock {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0,0,0,.85);
+  font-variant-numeric: tabular-nums; /* digitos com largura fixa - sem
+                                          isso o relogio "treme"/desloca a
+                                          cada segundo conforme o numero */
+  white-space: nowrap;
+}
+.timerStoppage {
+  font-size: 26px; /* era 20px - aumentado a pedido */
+  font-weight: 900; /* era 800 - mais "grosso", o maximo que a fonte
+                        embutida cobre (ver @font-face do Bold, weight
+                        700-900, no topo do arquivo) */
+  color: var(--red-top); /* era --gold - agora no mesmo vermelho do fundo
+                              da barra do tecnico, pra diferenciar bem do
+                              rotulo do periodo (que continua dourado) */
+  margin-left: 4px; /* um pouco mais separado do relogio, mesmo motivo do
+                        gap maior acima */
+  flex-shrink: 0;
+}
+/* Intervalo: sem relogio nenhum - so o rotulo, ocupando a pilula inteira
+   (ver timerPeriodLabel() em shared.js, que troca o texto pra
+   "INTERVALO" nesse caso). timerClock/timerStoppage ficam com
+   display:none (aplicado via JS, nao aqui). "INTERVALO" e uma palavra
+   bem mais comprida que "1o"/"2o" - mantemos ela um pouco menor que o
+   relogio (34px) pra sempre caber com folga dentro da pilula. O
+   align-items:center do .timerBlock ja centraliza ela direitinho
+   (funciona em qualquer letter-spacing, nao muda com esse ajuste). */
+.timerBlock--halftime .timerPeriod {
+  font-size: 24px;
+  letter-spacing: .5px; /* era 2px - letras mais juntas, a pedido */
+}
+
+/* Pre-jogo: "PRÉ-JOGO" (dourado, menor) + contagem regressiva HH:MM:SS. A
+   pilula e alargada via JS (fitTimerForPre em overlay.js) so nesse modo. */
+.timerBlock--pre .timerPeriod {
+  font-size: 22px;
+  letter-spacing: 1px;
+}

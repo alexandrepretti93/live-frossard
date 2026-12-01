@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Painel de Controle - Tribuna Scoreboard</title>
+<link rel="stylesheet" href="css/control.css" />
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">🐓 Tribuna <strong>Scoreboard</strong></div>
+  <div id="connDot" class="conn offline">conectando...</div>
+  <button id="resetBtn" class="danger">Resetar partida</button>
+</header>
+
+<nav id="tabs">
+  <button class="tabBtn active" data-tab="live">Ao Vivo</button>
+  <button class="tabBtn" data-tab="setup">Escalações</button>
+  <button class="tabBtn" data-tab="layout">Layout</button>
+</nav>
+
+<main>
+
+  <!-- ================= AO VIVO ================= -->
+  <section id="tab-live" class="tabPane active">
+
+    <div class="actionCard timerCard">
+      <h3>Cronômetro</h3>
+      <div class="segmented" id="timerPeriodSeg">
+        <button class="segBtn" data-period="PRE" type="button">Pré-jogo</button>
+        <button class="segBtn active" data-period="1T" type="button">1º Tempo</button>
+        <button class="segBtn" data-period="HT" type="button">Intervalo</button>
+        <button class="segBtn" data-period="2T" type="button">2º Tempo</button>
+      </div>
+
+      <div class="timerMainRow">
+        <div class="timerBigClock" id="timerBigClock">00:00</div>
+        <div class="timerSetRow" id="timerPreRow" hidden>
+          <label for="timerKickoff">Jogo começa às (Brasília)</label>
+          <input type="time" id="timerKickoff" />
+          <button class="smallBtn" id="timerKickoffBtn" type="button">Definir</button>
+          <button class="smallBtn dangerBtn" id="timerKickoffClearBtn" type="button">Limpar</button>
+        </div>
+        <button class="smallBtn timerPlayBtn timerLiveOnly" id="timerPlayPauseBtn" type="button">▶ Iniciar</button>
+        <button class="smallBtn dangerBtn timerResetBtn timerLiveOnly" id="timerResetBtn" type="button">↺ Zerar</button>
+        <div class="timerSetRow timerLiveOnly">
+          <input type="number" id="timerSetMin" min="0" max="199" placeholder="MM" />
+          <span>:</span>
+          <input type="number" id="timerSetSec" min="0" max="59" placeholder="SS" />
+          <button class="smallBtn" id="timerSetBtn" type="button">Definir</button>
+        </div>
+      </div>
+
+      <div class="timerField timerStoppageField timerLiveOnly">
+        <label>Acréscimos (min)</label>
+        <div class="timerSetRow">
+          <input type="number" id="timerStoppage" min="0" max="30" placeholder="Ex: 5" />
+          <button class="smallBtn" id="timerStoppageBtn" type="button">Definir</button>
+          <button class="smallBtn dangerBtn" id="timerStoppageClearBtn" type="button">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="liteGrid">
+
+      <div class="teamColumn" data-team="home">
+        <h2 class="teamColHeader" id="teamColHeaderHome">CASA</h2>
+
+        <div class="actionCard">
+          <h3>Capitão (faixa "C")</h3>
+          <select id="liveCaptainHome" class="teamPresetSelect"></select>
+        </div>
+
+        <div class="actionCard">
+          <h3>Ordem na escalação</h3>
+          <button class="confirmBtn secondaryBtn" id="lineupOrderBtnHome" type="button">⇅ Reordenar escalação</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Cartão</h3>
+          <div class="playerGrid" id="cardPlayerGridHome"></div>
+          <div class="segmented" id="cardTypeSegHome">
+            <button class="segBtn active" data-card="yellow">🟨 Amarelo</button>
+            <button class="segBtn" data-card="yellow2">🟨🟥 2º Amarelo</button>
+            <button class="segBtn" data-card="red">🟥 Vermelho</button>
+          </div>
+          <button class="confirmBtn" id="cardConfirmHome" disabled>Aplicar cartão</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Gol</h3>
+          <div class="playerGrid" id="goalPlayerGridHome"></div>
+          <label class="checkRow ownGoalRow">
+            <input id="goalOwnCheckHome" type="checkbox" /> Gol contra
+          </label>
+          <button class="confirmBtn" id="goalConfirmHome" disabled>⚽ Marcar gol</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Substituição</h3>
+          <label>Sai (em campo)</label>
+          <div class="playerGrid" id="subOutGridHome"></div>
+          <label>Entra (banco)</label>
+          <div class="playerGrid" id="subInGridHome"></div>
+          <label class="checkRow ownGoalRow">
+            <input id="subInjuredCheckHome" type="checkbox" /> Saiu lesionado
+          </label>
+          <button class="confirmBtn" id="subConfirmHome" disabled>Confirmar substituição</button>
+        </div>
+      </div>
+
+      <div class="teamColumn" data-team="away">
+        <h2 class="teamColHeader" id="teamColHeaderAway">FORA</h2>
+
+        <div class="actionCard">
+          <h3>Capitão (faixa "C")</h3>
+          <select id="liveCaptainAway" class="teamPresetSelect"></select>
+        </div>
+
+        <div class="actionCard">
+          <h3>Ordem na escalação</h3>
+          <button class="confirmBtn secondaryBtn" id="lineupOrderBtnAway" type="button">⇅ Reordenar escalação</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Cartão</h3>
+          <div class="playerGrid" id="cardPlayerGridAway"></div>
+          <div class="segmented" id="cardTypeSegAway">
+            <button class="segBtn active" data-card="yellow">🟨 Amarelo</button>
+            <button class="segBtn" data-card="yellow2">🟨🟥 2º Amarelo</button>
+            <button class="segBtn" data-card="red">🟥 Vermelho</button>
+          </div>
+          <button class="confirmBtn" id="cardConfirmAway" disabled>Aplicar cartão</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Gol</h3>
+          <div class="playerGrid" id="goalPlayerGridAway"></div>
+          <label class="checkRow ownGoalRow">
+            <input id="goalOwnCheckAway" type="checkbox" /> Gol contra
+          </label>
+          <button class="confirmBtn" id="goalConfirmAway" disabled>⚽ Marcar gol</button>
+        </div>
+
+        <div class="actionCard">
+          <h3>Substituição</h3>
+          <label>Sai (em campo)</label>
+          <div class="playerGrid" id="subOutGridAway"></div>
+          <label>Entra (banco)</label>
+          <div class="playerGrid" id="subInGridAway"></div>
+          <label class="checkRow ownGoalRow">
+            <input id="subInjuredCheckAway" type="checkbox" /> Saiu lesionado
+          </label>
+          <button class="confirmBtn" id="subConfirmAway" disabled>Confirmar substituição</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="actionCard eventsCard">
+      <h3>Últimos eventos</h3>
+      <div id="eventLog" class="eventLog"></div>
+    </div>
+
+  </section>
+
+  <!-- ================= ESCALAÇÕES ================= -->
+  <section id="tab-setup" class="tabPane">
+    <div class="setupGrid">
+      <div class="teamSetup" data-team="home">
+        <h3>Time da Casa</h3>
+        <label>Time — carrega o elenco salvo dele (nome/escudo/técnico/titulares/reservas)</label>
+        <div class="presetRow">
+          <select id="teamPresetHome" class="teamPresetSelect squadTeamPreset" data-team="home"></select>
+          <button class="smallBtn otherBtn" data-other="home" type="button" title="Time que não está na lista">Outros</button>
+          <button class="smallBtn dangerBtn" id="deleteSquadHome" data-delete-squad="home" type="button" title="Apagar o elenco salvo desse time" style="display:none;">Excluir elenco</button>
+        </div>
+        <p class="squadLinkHint" id="squadLinkHintHome"></p>
+
+        <label>Nome</label><input id="setupNameHome" type="text" />
+        <label>Técnico</label><input id="setupCoachHome" type="text" />
+        <label>Escudo</label><input id="setupShieldHome" type="file" accept="image/*" />
+        <img class="shieldPreview" id="shieldPreviewHome" />
+
+        <label class="checkRow squadAddRow" id="squadAddRowHome" style="display:none;">
+          <input id="squadAddCheckHome" type="checkbox" /> Adicionar ao Selecionar Time
+        </label>
+
+        <label>Titulares (máx. 11)</label>
+        <div class="squadBox" id="squadBoxHome-lineup" data-team="home" data-list="lineup"></div>
+        <button class="smallBtn" data-add="lineup" data-team="home" type="button">+ jogador titular</button>
+
+        <label>Reservas</label>
+        <div class="squadBox" id="squadBoxHome-bench" data-team="home" data-list="bench"></div>
+        <button class="smallBtn" data-add="bench" data-team="home" type="button">+ jogador reserva</button>
+
+        <label>Não relacionados</label>
+        <div class="squadBox" id="squadBoxHome-notInSquad" data-team="home" data-list="notInSquad"></div>
+        <button class="smallBtn" data-add="notInSquad" data-team="home" type="button">+ jogador não relacionado</button>
+
+        <button class="confirmBtn" data-save="home">Salvar time da casa</button>
+      </div>
+      <div class="teamSetup" data-team="away">
+        <h3>Time de Fora</h3>
+        <label>Time — carrega o elenco salvo dele (nome/escudo/técnico/titulares/reservas)</label>
+        <div class="presetRow">
+          <select id="teamPresetAway" class="teamPresetSelect squadTeamPreset" data-team="away"></select>
+          <button class="smallBtn otherBtn" data-other="away" type="button" title="Time que não está na lista">Outros</button>
+          <button class="smallBtn dangerBtn" id="deleteSquadAway" data-delete-squad="away" type="button" title="Apagar o elenco salvo desse time" style="display:none;">Excluir elenco</button>
+        </div>
+        <p class="squadLinkHint" id="squadLinkHintAway"></p>
+
+        <label>Nome</label><input id="setupNameAway" type="text" />
+        <label>Técnico</label><input id="setupCoachAway" type="text" />
+        <label>Escudo</label><input id="setupShieldAway" type="file" accept="image/*" />
+        <img class="shieldPreview" id="shieldPreviewAway" />
+
+        <label class="checkRow squadAddRow" id="squadAddRowAway" style="display:none;">
+          <input id="squadAddCheckAway" type="checkbox" /> Adicionar ao Selecionar Time
+        </label>
+
+        <label>Titulares (máx. 11)</label>
+        <div class="squadBox" id="squadBoxAway-lineup" data-team="away" data-list="lineup"></div>
+        <button class="smallBtn" data-add="lineup" data-team="away" type="button">+ jogador titular</button>
+
+        <label>Reservas</label>
+        <div class="squadBox" id="squadBoxAway-bench" data-team="away" data-list="bench"></div>
+        <button class="smallBtn" data-add="bench" data-team="away" type="button">+ jogador reserva</button>
+
+        <label>Não relacionados</label>
+        <div class="squadBox" id="squadBoxAway-notInSquad" data-team="away" data-list="notInSquad"></div>
+        <button class="smallBtn" data-add="notInSquad" data-team="away" type="button">+ jogador não relacionado</button>
+
+        <button class="confirmBtn" data-save="away">Salvar time de fora</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LAYOUT ================= -->
+  <section id="tab-layout" class="tabPane">
+    <p class="hint">Arraste os blocos para encaixar em cima do seu fundo estático (o mesmo que você já usa no OBS). O preview abaixo representa o canvas 1920×1080.</p>
+    <div id="layoutWrap">
+      <div id="layoutCanvas"></div>
+      <div id="layoutInspector">
+        <h3>Bloco selecionado: <span id="layoutSelName">—</span></h3>
+        <label>X (%)</label><input id="layoutX" type="number" step="0.1" />
+        <label>Y (%)</label><input id="layoutY" type="number" step="0.1" />
+        <label>Largura (%)</label><input id="layoutW" type="number" step="0.1" />
+        <label>Altura (%)</label><input id="layoutH" type="number" step="0.1" />
+        <label class="checkRow"><input id="layoutVisible" type="checkbox" /> Visível</label>
+      </div>
+      <div id="shieldScaleBox">
+        <h3>Escudo no título</h3>
+        <p class="hint" style="margin:0 0 6px;">Tamanho do escudo dentro do título da escalação, por time. Útil pra
+          compensar escudos com detalhes (ex: a estrela do Atlético-MG) que
+          deixam o brasão pequeno dentro do quadrado da imagem — aumente
+          esse time até o brasão ficar do tamanho dos outros. A barra branca
+          do título nunca aumenta de tamanho — o escudo é limitado ao máximo
+          que ela comporta (por volta de 120-125%; valores maiores não têm
+          efeito visual extra).</p>
+        <label>Casa (%)</label>
+        <input id="shieldScaleHome" type="number" min="10" max="400" step="5" />
+        <label>Fora (%)</label>
+        <input id="shieldScaleAway" type="number" min="10" max="400" step="5" />
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= MODAL: ordem na escalacao (drag and drop) ================= -->
+<div id="lineupOrderModal" class="modalOverlay hidden">
+  <div class="modalBox">
+    <div class="modalHeader">
+      <h3 id="lineupOrderModalTitle">Ordem na escalação</h3>
+      <button id="lineupOrderModalClose" class="modalCloseBtn" type="button" title="Fechar">✕</button>
+    </div>
+    <p class="hint" style="margin:0 0 12px;">Arraste os jogadores pra reordenar (segure e arraste, ou use ▲▼ no
+      teclado/touch). As mudanças só valem depois de clicar em "Confirmar mudanças" - pra sair sem aplicar nada,
+      clique em "Cancelar" ou fora da caixa.</p>
+    <div id="lineupOrderModalList" class="lineupOrderDragList"></div>
+    <div class="modalFooter">
+      <button id="lineupOrderModalCancel" class="secondaryBtn" type="button">Cancelar</button>
+      <button id="lineupOrderModalConfirm" class="confirmBtn" type="button">Confirmar mudanças</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/shared.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/control.js"></script>
+</body>
+</html>

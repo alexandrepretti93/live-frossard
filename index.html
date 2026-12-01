@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-br"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas da live</title>
+<style>
+body{margin:0;background:#111;color:#fff;font:16px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 16px}
+section{border:1px solid #333;border-radius:12px;padding:20px;margin:16px 0}
+h2{margin:0 0 12px}
+a,button,label{display:inline-block;margin:4px 8px 4px 0;padding:10px 16px;border-radius:8px;background:#ffd54a;color:#111;font:600 15px system-ui;text-decoration:none;border:0;cursor:pointer}
+</style>
+<main>
+<h1>Ferramentas da live</h1>
+<section><h2>Mesa Tática</h2>
+<a href="https://alexandrepretti93.github.io/mesatatica/" target="_blank">Abrir</a></section>
+<section><h2>Folhinha</h2>
+<a href="folhinha/index.html" target="_blank">Preencher</a>
+<a href="folhinha/index.html?view=overlay" target="_blank">Overlay</a></section>
+<section><h2>Stream Overlay</h2>
+<a href="placar/control.html" target="_blank">Painel</a>
+<a href="placar/overlay.html?fundo=magenta" target="_blank">Overlay (chroma key)</a>
+<a href="placar/overlay.html" target="_blank">Overlay sem fundo</a></section>
+<section><h2>Cópia de segurança</h2>
+<button id="exp">Exportar dados</button><label>Importar dados<input id="imp" type="file" accept=".json" hidden></label></section>
+</main>
+<script>
+var keys = ["tribuna-data", "folhinha-state"];
+document.getElementById("exp").onclick = function () {
+  var d = {}; keys.forEach(function (k) { d[k] = localStorage.getItem(k); });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" }));
+  a.download = "backup-live.json"; a.click();
+};
+document.getElementById("imp").onchange = function () {
+  var f = this.files[0]; if (!f) return;
+  f.text().then(function (t) {
+    var d = JSON.parse(t);
+    keys.forEach(function (k) { if (d[k]) localStorage.setItem(k, d[k]); });
+    alert("Dados importados.");
+  }).catch(function () { alert("Arquivo inválido."); });
+};
+</script>
+</html>

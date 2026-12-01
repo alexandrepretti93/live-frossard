@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<title>Overlay - Tribuna Scoreboard</title>
+<link rel="stylesheet" href="css/overlay.css" />
+</head>
+<body>
+  <!-- Canvas de referencia 1920x1080. Coloque esta pagina como Fonte de
+       Navegador no OBS com essas mesmas dimensoes, por cima do seu fundo
+       estatico (o que ja foi feito no Photoshop) e da camera. O fundo
+       desta pagina e transparente: so aparece o que esta dinamico.
+
+       Versao "lite": escalacoes + tecnicos + cronometro (sem placar,
+       curtidas/inscritos ou logo) - nas MESMAS posicoes de layout de
+       quando o overlay tinha tudo isso.
+
+       #stageWrap + o script no fim da pagina encolhem/esticam o #stage
+       (via CSS transform: scale) pra ele preencher a janela/tela atual,
+       mantendo a proporcao 16:9 - sem isso, testando fora do OBS (ex:
+       abrindo essa pagina direto no navegador e dando F11), se o
+       monitor nao for exatamente 1920x1080 sobra um espaco em branco
+       enorme ao redor, porque o canvas e desenhado em pixels fixos. No
+       OBS (Fonte de Navegador configurada pra 1920x1080) isso nao muda
+       nada: a escala fica em 1:1 do mesmo jeito. -->
+  <div id="stageWrap">
+  <div id="stage">
+
+    <div id="lineupHome" class="block lineup">
+      <div class="lineup-title">
+        <img class="lineup-shield" id="lineupShieldHomeImg" alt="" />
+        <span id="lineupHomeTitle">INTER</span>
+      </div>
+      <div class="lineup-list" id="lineupHomeList"></div>
+    </div>
+    <!-- Banco (reservas): so nomes, sem numero, separados por um ponto
+         centralizado - ver renderBench() em shared.js. Fica preenchido
+         sozinho a partir de state.teams.<lado>.bench, que ja e a lista
+         "ao vivo" certa (quando alguem entra numa substituicao ele sai
+         daqui automaticamente; se a substituicao for desfeita, ele volta -
+         nao precisa de nenhuma logica nova pra isso, so exibir o array). -->
+    <div id="benchHome" class="block bench">
+      <div class="bench-list" id="benchHomeList"></div>
+    </div>
+    <div id="lineupAway" class="block lineup">
+      <div class="lineup-title">
+        <img class="lineup-shield" id="lineupShieldAwayImg" alt="" />
+        <span id="lineupAwayTitle">GALO</span>
+      </div>
+      <div class="lineup-list" id="lineupAwayList"></div>
+    </div>
+    <div id="benchAway" class="block bench">
+      <div class="bench-list" id="benchAwayList"></div>
+    </div>
+
+    <div id="coachHome" class="block coach"><span id="coachHomeText"></span></div>
+    <div id="coachAway" class="block coach"><span id="coachAwayText"></span></div>
+
+    <!-- Cronometro. "1o"/"2o" + relogio MM:SS; no Intervalo mostra so
+         "INTERVALO" (sem numero nenhum, a pedido) - ver renderTimer() em
+         overlay.js, que fica reposicionando/reformatando isso sozinho a
+         cada ~250ms (o relogio em si nao depende de nenhum evento novo
+         vindo do servidor, ver computeTimerSeconds em shared.js). -->
+    <div id="timer" class="block timerBlock">
+      <span id="timerPeriod" class="timerPeriod">1º</span>
+      <span id="timerClock" class="timerClock">00:00</span>
+      <span id="timerStoppage" class="timerStoppage" style="display:none;"></span>
+    </div>
+
+  </div>
+  </div>
+
+<script src="js/shared.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/overlay.js"></script>
+<script>
+// ?fundo=magenta pinta o fundo para usar chroma key no OBS
+if (new URLSearchParams(location.search).get("fundo") === "magenta") {
+  document.documentElement.style.background = document.body.style.background = "#ff00ff";
+}
+</script>
+</body>
+</html>
