@@ -37,6 +37,7 @@ const defaultState = {
   teams: {
     home: {
       name: "INTER",
+      abbr: "INT",
       shieldUrl: "",
       coach: "Paulo Pezzolano",
       captainNumber: null,
@@ -65,6 +66,7 @@ const defaultState = {
     },
     away: {
       name: "GALO",
+      abbr: "CAM",
       shieldUrl: "",
       coach: "Eduardo Domínguez",
       captainNumber: null,
@@ -152,8 +154,17 @@ const defaultState = {
     // por cima de onde costuma ficar o placar no fundo estatico) - ajuste
     // fino e pela aba Layout mesmo, arrastando ate bater com a arte de
     // voces.
-    timer: { x: 44, y: 2.2, w: 12, h: 4.6, visible: true }
+    timer: { x: 44, y: 2.2, w: 12, h: 4.6, visible: true },
+    // Placar (novo): fica logo abaixo do cronometro. A arte interna tem
+    // proporcao fixa (784x130) e escala pela LARGURA (w); h so serve pra
+    // caixinha na aba Layout.
+    scoreboard: { x: 29.4, y: 4.3, w: 41.2, h: 12, visible: true }
   },
+  // Placar da partida (mudado pelos botoes de gol ou na mao, no painel)
+  score: { home: 0, away: 0 },
+  // Ultimo efeito de gol pedido pelo painel - o overlay toca a animacao
+  // quando o id muda. {id, ts, kind: "galo"|"deles"|"rodada", side}
+  goalFx: null,
   // Cronometro da partida - contagem feita no CLIENTE (overlay.js/
   // control.js, ver computeTimerSeconds em shared.js) a partir de
   // baseSeconds + startedAt, pra atualizar a cada segundo sem precisar
@@ -2296,6 +2307,10 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   state = d && d.state ? d.state : clone(defaultState);
   squads = d && d.squads ? d.squads : clone(seedSquads);
+  // Estado salvo por uma versao anterior nao tem os campos do placar
+  if (!state.score) state.score = { home: 0, away: 0 };
+  if (!state.layout.scoreboard) state.layout.scoreboard = clone(defaultState.layout.scoreboard);
+  ["home", "away"].forEach((s) => { if (state.teams[s].abbr === undefined) state.teams[s].abbr = ""; });
 }
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify({ state, squads })); }
@@ -2319,6 +2334,15 @@ function pushEvent(evt) {
 // ---------------------------------------------------------------------------
 // Acoes vindas do painel de controle
 // ---------------------------------------------------------------------------
+// O Galo e identificado pela sigla CAM, pelo escudo CAM.png ou pelo nome -
+// em qualquer dos lados (mandante ou visitante).
+function isGaloTeam(t) {
+  if (!t) return false;
+  const nb = nameBaseKey(t.name);
+  return String(t.abbr || "").toUpperCase() === "CAM" || /\/CAM\.png/i.test(t.shieldUrl || "") ||
+    ["GALO", "ATLETICO", "ATLETICOMG", "CLUBEATLETICOMINEIRO"].includes(nb);
+}
+
 function teamOf(key) {
   return state.teams[key];
 }
@@ -2473,6 +2497,30 @@ function handleAction(msg) {
       const t = teamOf(payload.team);
       if (!t) return;
       Object.assign(t, payload.fields);
+      if (payload.fields && "abbr" in payload.fields) t.abbr = String(payload.fields.abbr || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3);
+      break;
+    }
+    case "SCORE_SET": {
+      // Muda o placar na mao (sem animacao/som) - gol anulado, correcao etc.
+      const side = payload.team;
+      if (side !== "home" && side !== "away") return;
+      const v = Math.floor(Number(payload.value));
+      if (!isFinite(v)) return;
+      state.score[side] = Math.max(0, Math.min(99, v));
+      break;
+    }
+    case "GOAL_FX": {
+      // kind "goal": soma 1 no placar do lado (payload.team) E dispara a
+      // animacao (Gol do Galo se o time for o Galo, senao Gol deles).
+      // kind "rodada": so dispara o aviso de gol da rodada.
+      let kind, side = null;
+      if (payload.kind === "rodada") kind = "rodada";
+      else if (payload.kind === "goal" && (payload.team === "home" || payload.team === "away")) {
+        side = payload.team;
+        state.score[side] = Math.min(99, (state.score[side] || 0) + 1);
+        kind = isGaloTeam(state.teams[side]) ? "galo" : "deles";
+      } else return;
+      state.goalFx = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), ts: Date.now(), kind, side };
       break;
     }
     case "LINEUP_SET": {
@@ -2512,6 +2560,7 @@ function handleAction(msg) {
         name: String(payload.name || "").trim(),
         label: String(payload.label || payload.name || code).trim(),
         coach: String(payload.coach || "").trim(),
+        abbr: String(payload.abbr || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3),
         shieldUrl: payload.shieldUrl || "",
         isCustom: !!payload.isCustom,
         lineup,

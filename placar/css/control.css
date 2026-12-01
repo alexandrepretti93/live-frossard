@@ -356,3 +356,32 @@ select.teamPresetSelect {
   #layoutWrap { flex-direction: column; }
   #layoutCanvas { width: 100%; height: auto; aspect-ratio: 16/9; }
 }
+
+/* ---------- Cronometro dividido + Placar ---------- */
+.timerSplit { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.timerCol { min-width: 0; }
+.roundCol { border-left: 1px solid var(--line); padding-left: 16px; }
+.roundCol .hint { font-size: 11px; color: var(--muted); margin: 0 0 10px; }
+.roundBtn {
+  width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--gold); color: #101216; font-size: 15px; font-weight: 800;
+}
+.roundBtn:active { transform: scale(.98); }
+.scoreCard { margin-bottom: 16px; padding: 14px 16px; }
+.scoreGrid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+.scoreSide { text-align: center; }
+.scoreName { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+.scoreX { font-size: 22px; font-weight: 900; color: var(--muted); }
+.goalFxBtn {
+  width: 100%; padding: 12px; border: 0; border-radius: 10px; cursor: pointer;
+  background: #1f9d55; color: #fff; font-size: 16px; font-weight: 800;
+}
+.goalFxBtn small { display: block; font-size: 10px; font-weight: 500; opacity: .85; }
+.goalFxBtn:active { transform: scale(.98); }
+.scoreManual { display: flex; justify-content: center; gap: 6px; margin-top: 10px; align-items: center; }
+.scoreManual .smallBtn { margin-top: 0; width: 38px; padding: 8px 0; font-size: 16px; }
+.scoreManual input {
+  width: 64px; text-align: center; font-size: 24px; font-weight: 900; background: var(--panel2);
+  color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px;
+}
+.scoreCard .hint { font-size: 11px; color: var(--muted); margin: 12px 0 0; }

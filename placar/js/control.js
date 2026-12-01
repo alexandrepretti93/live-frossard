@@ -59,7 +59,26 @@ function renderAll() {
   if (!dragState) renderLayoutCanvas();
   renderShieldScaleInputs();
   renderTimerPanel();
+  renderScorePanel();
 }
+
+// ============================================================= placar
+function renderScorePanel() {
+  ["home", "away"].forEach((side) => {
+    const c = cap(side), t = state.teams[side];
+    $("scoreName" + c).textContent = t.name || (side === "home" ? "CASA" : "FORA");
+    setValueIfNotFocused($("scoreInput" + c), (state.score || {})[side] || 0);
+  });
+}
+["home", "away"].forEach((side) => {
+  const c = cap(side);
+  const cur = () => Number((state.score || {})[side]) || 0;
+  $("goalFx" + c).addEventListener("click", () => sock.send("GOAL_FX", { kind: "goal", team: side }));
+  $("scoreMinus" + c).addEventListener("click", () => sock.send("SCORE_SET", { team: side, value: cur() - 1 }));
+  $("scorePlus" + c).addEventListener("click", () => sock.send("SCORE_SET", { team: side, value: cur() + 1 }));
+  $("scoreInput" + c).addEventListener("change", () => sock.send("SCORE_SET", { team: side, value: $("scoreInput" + c).value }));
+});
+$("roundGoalBtn").addEventListener("click", () => sock.send("GOAL_FX", { kind: "rodada" }));
 
 // ============================================================= cronometro
 // O relogio (MM:SS) atualiza sozinho a cada ~250ms via setInterval no fim
@@ -682,6 +701,7 @@ function applySquadToEditForm(side, code) {
   if (squad) {
     $("setupName" + c).value = squad.name || (presetInfo ? presetInfo.name : "");
     $("setupCoach" + c).value = squad.coach || "";
+    $("setupAbbr" + c).value = squad.abbr || (presetInfo && code.length === 3 ? code : ($("setupName" + c).value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3));
     const preview = $("shieldPreview" + c);
     if (squad.shieldUrl) { preview.src = squad.shieldUrl; preview.dataset.pending = squad.shieldUrl; }
     else { preview.removeAttribute("src"); delete preview.dataset.pending; }
@@ -693,6 +713,7 @@ function applySquadToEditForm(side, code) {
   } else {
     $("setupName" + c).value = presetInfo ? presetInfo.name : "";
     $("setupCoach" + c).value = "";
+    $("setupAbbr" + c).value = presetInfo && code.length === 3 ? code : "";
     const preview = $("shieldPreview" + c);
     if (presetInfo) {
       const url = "assets/shields/" + code + ".png";
@@ -748,6 +769,7 @@ function resetToOutros(side) {
   activeSquadCode[side] = null;
   $("setupName" + c).value = "";
   $("setupCoach" + c).value = "";
+  $("setupAbbr" + c).value = "";
   const preview = $("shieldPreview" + c);
   preview.removeAttribute("src");
   delete preview.dataset.pending;
@@ -810,6 +832,7 @@ function fillSetupFromState() {
     const c = cap(side);
     $("setupName" + c).value = t.name;
     $("setupCoach" + c).value = t.coach;
+    $("setupAbbr" + c).value = t.abbr || "";
     if (t.shieldUrl) { $("shieldPreview" + c).src = t.shieldUrl; $("shieldPreview" + c).dataset.pending = t.shieldUrl; }
     teamEdit[side] = {
       lineup: t.lineup.map(copyRosterPlayer),
@@ -1105,7 +1128,8 @@ document.querySelectorAll("[data-save]").forEach((btn) => {
 
     const fields = {
       name: $("setupName" + c).value.trim(),
-      coach: $("setupCoach" + c).value.trim()
+      coach: $("setupCoach" + c).value.trim(),
+      abbr: $("setupAbbr" + c).value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) || $("setupName" + c).value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3)
     };
     const shieldPending = $("shieldPreview" + c).dataset.pending;
     if (shieldPending) fields.shieldUrl = shieldPending;
@@ -1151,6 +1175,7 @@ document.querySelectorAll("[data-save]").forEach((btn) => {
         name: fields.name,
         label,
         coach: fields.coach,
+        abbr: fields.abbr,
         shieldUrl: fields.shieldUrl || (squads[code] && squads[code].shieldUrl) || "",
         isCustom: isCustomCreate || (squads[code] && squads[code].isCustom) || false,
         lineup: teamEdit[side].lineup,
@@ -1178,7 +1203,7 @@ const LAYOUT_LABELS = {
   lineupHome: "Escalação Casa", lineupAway: "Escalação Fora",
   benchHome: "Banco Casa", benchAway: "Banco Fora",
   coachHome: "Técnico Casa", coachAway: "Técnico Fora",
-  timer: "Cronômetro"
+  timer: "Cronômetro", scoreboard: "Placar"
 };
 
 function renderLayoutCanvas() {

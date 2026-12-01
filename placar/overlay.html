@@ -67,8 +67,33 @@
       <span id="timerStoppage" class="timerStoppage" style="display:none;"></span>
     </div>
 
+    <!-- Placar (abaixo do cronometro). O #sbInner tem tamanho fixo 784x130
+         e e escalado pela largura do bloco - ver renderScoreboard() em
+         overlay.js. A animacao de gol aparece no lugar do placar. -->
+    <div id="scoreboard" class="block">
+      <div id="sbInner">
+        <svg id="sbBar" width="784" height="130" viewBox="0 30 784 130">
+          <polygon points="50,67 272,67 272,138 72,138" fill="#f5bc00"/>
+          <polygon points="500,67 722,67 700,138 500,138" fill="#f5bc00"/>
+          <polygon points="237,67 272,67 272,138" fill="#d6101a"/>
+          <polygon points="500,67 535,67 500,138" fill="#d6101a"/>
+          <rect x="272" y="57" width="228" height="91" fill="#f6f6f6"/>
+          <polygon points="358,57 381,57 421,148 398,148" fill="#e00c16"/>
+          <polygon points="398,57 421,57 381,148 358,148" fill="#e00c16"/>
+          <g font-family="Teko, Impact, sans-serif" text-anchor="middle" fill="#050505" font-weight="700">
+            <text id="sbScoreH" x="318" y="134"></text><text id="sbScoreA" x="456" y="134"></text>
+            <text id="sbAbbrH" x="170" y="125"></text><text id="sbAbbrA" x="602" y="125"></text>
+          </g>
+          <image id="sbShH" x="0" y="48" width="104" height="108"/>
+          <image id="sbShA" x="680" y="48" width="104" height="108"/>
+        </svg>
+        <div id="sbFx"></div>
+      </div>
+    </div>
+
   </div>
   </div>
+  <div id="soundHint">🔇 Clique nesta janela uma vez para liberar o som</div>
 
 <script src="js/shared.js"></script>
 <script src="js/engine.js"></script>

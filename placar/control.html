@@ -25,7 +25,7 @@
   <!-- ================= AO VIVO ================= -->
   <section id="tab-live" class="tabPane active">
 
-    <div class="actionCard timerCard">
+    <div class="actionCard timerCard"><div class="timerSplit"><div class="timerCol">
       <h3>Cronômetro</h3>
       <div class="segmented" id="timerPeriodSeg">
         <button class="segBtn" data-period="PRE" type="button">Pré-jogo</button>
@@ -60,6 +60,38 @@
           <button class="smallBtn dangerBtn" id="timerStoppageClearBtn" type="button">Limpar</button>
         </div>
       </div>
+      </div>
+      <div class="timerCol roundCol">
+        <h3>Gol da rodada</h3>
+        <p class="hint">Aviso de gol em outro jogo. Mostra a animação e toca o som no overlay.</p>
+        <button class="roundBtn" id="roundGoalBtn" type="button">🔔 Gol na rodada</button>
+      </div>
+    </div></div>
+
+    <div class="actionCard scoreCard">
+      <h3>Placar</h3>
+      <div class="scoreGrid">
+        <div class="scoreSide" data-team="home">
+          <div class="scoreName" id="scoreNameHome">CASA</div>
+          <button class="goalFxBtn" id="goalFxHome" type="button">⚽ GOL! <small>+1 e animação</small></button>
+          <div class="scoreManual">
+            <button class="smallBtn" id="scoreMinusHome" type="button" title="Tirar 1 (gol anulado)">−</button>
+            <input type="number" id="scoreInputHome" min="0" max="99" />
+            <button class="smallBtn" id="scorePlusHome" type="button" title="Somar 1 sem animação">+</button>
+          </div>
+        </div>
+        <div class="scoreX">X</div>
+        <div class="scoreSide" data-team="away">
+          <div class="scoreName" id="scoreNameAway">FORA</div>
+          <button class="goalFxBtn" id="goalFxAway" type="button">⚽ GOL! <small>+1 e animação</small></button>
+          <div class="scoreManual">
+            <button class="smallBtn" id="scoreMinusAway" type="button" title="Tirar 1 (gol anulado)">−</button>
+            <input type="number" id="scoreInputAway" min="0" max="99" />
+            <button class="smallBtn" id="scorePlusAway" type="button" title="Somar 1 sem animação">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">“⚽ GOL!” soma 1 e toca a animação (Gol do Galo se for o Galo, senão Gol deles). “−”, “+” e o número mudam o placar sem animação nem som (gol anulado, correção). Os gols dos jogadores abaixo não mexem no placar.</p>
     </div>
 
     <div class="liteGrid">
@@ -179,6 +211,7 @@
         <p class="squadLinkHint" id="squadLinkHintHome"></p>
 
         <label>Nome</label><input id="setupNameHome" type="text" />
+        <label>Sigla no placar (3 letras)</label><input id="setupAbbrHome" type="text" maxlength="3" style="text-transform:uppercase;width:80px" placeholder="Ex: CAM" />
         <label>Técnico</label><input id="setupCoachHome" type="text" />
         <label>Escudo</label><input id="setupShieldHome" type="file" accept="image/*" />
         <img class="shieldPreview" id="shieldPreviewHome" />
@@ -212,6 +245,7 @@
         <p class="squadLinkHint" id="squadLinkHintAway"></p>
 
         <label>Nome</label><input id="setupNameAway" type="text" />
+        <label>Sigla no placar (3 letras)</label><input id="setupAbbrAway" type="text" maxlength="3" style="text-transform:uppercase;width:80px" placeholder="Ex: CAM" />
         <label>Técnico</label><input id="setupCoachAway" type="text" />
         <label>Escudo</label><input id="setupShieldAway" type="file" accept="image/*" />
         <img class="shieldPreview" id="shieldPreviewAway" />
