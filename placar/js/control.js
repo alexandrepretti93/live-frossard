@@ -68,8 +68,39 @@ function renderScorePanel() {
     const c = cap(side), t = state.teams[side];
     $("scoreName" + c).textContent = t.name || (side === "home" ? "CASA" : "FORA");
     setValueIfNotFocused($("scoreInput" + c), (state.score || {})[side] || 0);
+    $("fxSound" + c).checked = !(state.fxSound && state.fxSound[side] === false);
   });
+  $("fxSoundRodada").checked = !(state.fxSound && state.fxSound.rodada === false);
 }
+// Playerzinho: mostra o som que esta tocando no overlay (estimado pelo
+// horario do clique + duracao do arquivo) e deixa parar no meio.
+const SND_FILES = { galo: "assets/audio/gol-galo.mp3", deles: "assets/audio/gol-deles.mp3", rodada: "assets/audio/gol-rodada.mp3" };
+const SND_NAMES = { galo: "Gol do Galo", deles: "Gol deles", rodada: "Gol na rodada" };
+const sndDur = {};
+Object.keys(SND_FILES).forEach((k) => {
+  const a = new Audio(); a.preload = "metadata";
+  a.addEventListener("loadedmetadata", () => { sndDur[k] = a.duration; });
+  a.src = SND_FILES[k];
+});
+function fmtT(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function renderSndPlayer() {
+  const fx = state.goalFx, box = $("sndPlayer");
+  const dur = fx && sndDur[fx.kind];
+  const el = fx ? (Date.now() - fx.ts) / 1000 : 0;
+  const stopped = fx && state.soundStop && parseInt(state.soundStop, 10) > fx.ts;
+  const show = fx && fx.sound !== false && dur && el < dur && !(stopped);
+  box.hidden = !show;
+  if (!show) return;
+  $("sndPlayerName").textContent = "🔊 " + SND_NAMES[fx.kind];
+  $("sndBarFill").style.width = Math.min(100, (el / dur) * 100) + "%";
+  $("sndPlayerTime").textContent = fmtT(el) + " / " + fmtT(dur);
+}
+setInterval(renderSndPlayer, 250);
+$("sndStopBtn").addEventListener("click", () => {
+  sock.send("SOUND_STOP", {});
+  $("sndPlayer").hidden = true;
+});
+
 ["home", "away"].forEach((side) => {
   const c = cap(side);
   const cur = () => Number((state.score || {})[side]) || 0;
@@ -77,6 +108,9 @@ function renderScorePanel() {
   $("scoreMinus" + c).addEventListener("click", () => sock.send("SCORE_SET", { team: side, value: cur() - 1 }));
   $("scorePlus" + c).addEventListener("click", () => sock.send("SCORE_SET", { team: side, value: cur() + 1 }));
   $("scoreInput" + c).addEventListener("change", () => sock.send("SCORE_SET", { team: side, value: $("scoreInput" + c).value }));
+});
+[["home", "fxSoundHome"], ["away", "fxSoundAway"], ["rodada", "fxSoundRodada"]].forEach(([key, id]) => {
+  $(id).addEventListener("change", () => sock.send("FX_SOUND_SET", { key, on: $(id).checked }));
 });
 $("roundGoalBtn").addEventListener("click", () => sock.send("GOAL_FX", { kind: "rodada" }));
 

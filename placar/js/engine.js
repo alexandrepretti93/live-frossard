@@ -165,6 +165,10 @@ const defaultState = {
   // Ultimo efeito de gol pedido pelo painel - o overlay toca a animacao
   // quando o id muda. {id, ts, kind: "galo"|"deles"|"rodada", side}
   goalFx: null,
+  // Som ligado/desligado em cada botao de gol (padrao: ligado)
+  fxSound: { home: true, away: true, rodada: true },
+  // Sobe quando o painel aperta "Parar som" - o overlay pausa os audios
+  soundStop: null,
   // Cronometro da partida - contagem feita no CLIENTE (overlay.js/
   // control.js, ver computeTimerSeconds em shared.js) a partir de
   // baseSeconds + startedAt, pra atualizar a cada segundo sem precisar
@@ -2309,6 +2313,8 @@ function load() {
   squads = d && d.squads ? d.squads : clone(seedSquads);
   // Estado salvo por uma versao anterior nao tem os campos do placar
   if (!state.score) state.score = { home: 0, away: 0 };
+  if (!state.fxSound) state.fxSound = { home: true, away: true, rodada: true };
+  if (state.soundStop === undefined) state.soundStop = null;
   if (!state.layout.scoreboard) state.layout.scoreboard = clone(defaultState.layout.scoreboard);
   ["home", "away"].forEach((s) => { if (state.teams[s].abbr === undefined) state.teams[s].abbr = ""; });
 }
@@ -2520,7 +2526,17 @@ function handleAction(msg) {
         state.score[side] = Math.min(99, (state.score[side] || 0) + 1);
         kind = isGaloTeam(state.teams[side]) ? "galo" : "deles";
       } else return;
-      state.goalFx = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), ts: Date.now(), kind, side };
+      const sndKey = kind === "rodada" ? "rodada" : side;
+      state.goalFx = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), ts: Date.now(), kind, side, sound: state.fxSound[sndKey] !== false };
+      break;
+    }
+    case "FX_SOUND_SET": {
+      if (!["home", "away", "rodada"].includes(payload.key)) return;
+      state.fxSound[payload.key] = !!payload.on;
+      break;
+    }
+    case "SOUND_STOP": {
+      state.soundStop = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
       break;
     }
     case "LINEUP_SET": {

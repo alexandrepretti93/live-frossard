@@ -308,7 +308,7 @@ function playFx(fx, state) {
   fxRunning = true;
   sbHold = fx.kind !== "rodada"; // placar novo so aparece depois que a faixa cobre
   fxSetup(fx, state);
-  playSound(fx.kind);
+  if (fx.sound !== false) playSound(fx.kind);
   const t0 = performance.now();
   function tick(now) {
     const t = (now - t0) / 1000;
@@ -325,6 +325,14 @@ function playFx(fx, state) {
   }
   requestAnimationFrame(tick);
 }
+let lastStopId = undefined;
+function handleStop(state) {
+  const id = state.soundStop || null;
+  if (lastStopId === undefined) { lastStopId = id; return; }
+  if (id === lastStopId) return;
+  lastStopId = id;
+  Object.values(SOUNDS).forEach((a) => { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+}
 function handleFx(state) {
   const fx = state.goalFx;
   const id = fx ? fx.id : null;
@@ -336,6 +344,7 @@ function handleFx(state) {
 
 function render(state) {
   lastState = state;
+  handleStop(state);
   handleFx(state);
   renderScoreboard(state);
   document.getElementById("lineupHomeTitle").textContent = state.teams.home.name;

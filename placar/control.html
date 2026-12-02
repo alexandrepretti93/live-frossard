@@ -65,8 +65,16 @@
         <h3>Gol da rodada</h3>
         <p class="hint">Aviso de gol em outro jogo. Mostra a animação e toca o som no overlay.</p>
         <button class="roundBtn" id="roundGoalBtn" type="button">🔔 Gol na rodada</button>
+        <label class="sndCheck"><input type="checkbox" id="fxSoundRodada" checked /> 🔊 com som</label>
       </div>
     </div></div>
+
+    <div id="sndPlayer" class="sndPlayer" hidden>
+      <span id="sndPlayerName">Tocando…</span>
+      <div class="sndBar"><div id="sndBarFill"></div></div>
+      <span id="sndPlayerTime">0:00</span>
+      <button id="sndStopBtn" type="button">■ Parar som</button>
+    </div>
 
     <div class="actionCard scoreCard">
       <h3>Placar</h3>
@@ -74,6 +82,7 @@
         <div class="scoreSide" data-team="home">
           <div class="scoreName" id="scoreNameHome">CASA</div>
           <button class="goalFxBtn" id="goalFxHome" type="button">⚽ GOL! <small>+1 e animação</small></button>
+          <label class="sndCheck"><input type="checkbox" id="fxSoundHome" checked /> 🔊 com som</label>
           <div class="scoreManual">
             <button class="smallBtn" id="scoreMinusHome" type="button" title="Tirar 1 (gol anulado)">−</button>
             <input type="number" id="scoreInputHome" min="0" max="99" />
@@ -84,6 +93,7 @@
         <div class="scoreSide" data-team="away">
           <div class="scoreName" id="scoreNameAway">FORA</div>
           <button class="goalFxBtn" id="goalFxAway" type="button">⚽ GOL! <small>+1 e animação</small></button>
+          <label class="sndCheck"><input type="checkbox" id="fxSoundAway" checked /> 🔊 com som</label>
           <div class="scoreManual">
             <button class="smallBtn" id="scoreMinusAway" type="button" title="Tirar 1 (gol anulado)">−</button>
             <input type="number" id="scoreInputAway" min="0" max="99" />
